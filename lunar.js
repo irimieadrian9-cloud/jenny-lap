@@ -82,8 +82,9 @@
 
   // ---- ünnepek --------------------------------------------------------------
   function festivalOn(d, l, termK) {
-    for (var i = 0; i < D.festivals.length; i++) {
-      var f = D.festivals[i];
+    var list = D.festivals || [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
       if (f.lunar) {
         if (l.leap || l.month !== f.lunar[0]) { continue; }
         var want = f.lunar[1];
