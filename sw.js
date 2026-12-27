@@ -1,4 +1,4 @@
-const CACHE = 'jenny-lap-a3e4cebf';
+const CACHE = 'jenny-lap-2f643a13';
 const ASSETS = ["./", "index.html", "style.css", "lunar.js", "app.js", "lunar-data.js", "manifest.webmanifest", "img/jennilla-idle.webp", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "sw.js"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

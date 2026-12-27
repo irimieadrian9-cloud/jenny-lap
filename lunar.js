@@ -245,7 +245,11 @@
     D.shenshaMeta.forEach(function (meta) {
       var t = D.shenshaTables[meta.key], at = [];
       if (meta.key === 'tianyi' || meta.key === 'wenchang') {
-        var targets = t[dayStem];
+        // normalizálás: a tábla sora lehet lapos [1,7] vagy lista-of-lista [[5]] –
+        // mindkettőből lapos számlista lesz, hogy az indexOf számon működjön
+        var targets = [].concat.apply([], (t[dayStem] || []).map(function (x) {
+          return Array.isArray(x) ? x : [x];
+        }));
         PILLARS3.forEach(function (p) { if (targets.indexOf(br[p]) >= 0 && at.indexOf(p) < 0) { at.push(p); } });
       } else {
         ['year', 'day'].forEach(function (ref) {

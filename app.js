@@ -28,6 +28,26 @@
     if (text != null) { e.textContent = text; }
     return e;
   }
+  // egy hiba se fagyassza meg az órát: az üzenet a holdnaptár-kártya tetejére kerül
+  function errText(e) {
+    return (e && e.message) ? e.message : String(e);
+  }
+
+  function showError(e) {
+    var card = $('lunar');
+    if (!card) { return; }
+    var box = card.querySelector('.err-box');
+    if (!box) {
+      box = el('div', 'err-box');
+      card.insertBefore(box, card.firstChild);
+    }
+    box.textContent = 'Hiba: ' + errText(e);
+  }
+
+  window.onerror = function (msg, src, line) {
+    showError(msg + (line ? ' (sor ' + line + ')' : ''));
+  };
+
   function shortDate(d) { return MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate() + '.'; }
   function shortTime(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function when(days) { return days === 0 ? 'ma' : days === 1 ? 'holnap' : days + ' nap múlva'; }
@@ -57,21 +77,29 @@
 
   function tick() {
     var now = new Date();
-    $('hhmm').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
-    $('sec').textContent = pad(now.getSeconds());
-    var key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    if (key !== lastDay) {
-      lastDay = key;
-      renderDate(now);
-      renderLunar(now);
-      todoState = loadTodos(now);
-      renderTodos();
+    try {
+      $('hhmm').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+      $('sec').textContent = pad(now.getSeconds());
+      var key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+      if (key !== lastDay) {
+        lastDay = key;
+        try { renderDate(now); } catch (e) { showError(e); }
+        try { renderLunar(now); } catch (e) { showError(e); }
+        try { todoState = loadTodos(now); renderTodos(); } catch (e) { showError(e); }
+      }
+    } catch (e) {
+      showError(e);
     }
     setTimeout(tick, 1000 - now.getMilliseconds() + 8);
   }
 
   // ---- kínai holdnaptár és BaZi --------------------------------------------
-  var selfResult = L.selfTest();
+  var selfResult = { ok: true, failed: [] };
+  try {
+    selfResult = L.selfTest();
+  } catch (e) {
+    selfResult = { ok: false, failed: ['az önteszt kivételt dobott: ' + errText(e)] };
+  }
 
   function godText(g) { return g.zh + ' ' + g.py + ' · ' + g.hu; }
 
@@ -345,6 +373,14 @@
 
   function renderLunar(now) {
     var card = $('lunar');
+    try {
+      renderLunarBody(now, card);
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  function renderLunarBody(now, card) {
     var lun = L.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
     if (!lun) {
       card.innerHTML = '<div class="line">A holdnaptár 1900 és 2100 között érvényes.</div>';
@@ -439,8 +475,7 @@
   }
 
   // ---- indítás -------------------------------------------------------------
-  todoState = loadTodos(new Date());
-  renderTodos();
+  try { todoState = loadTodos(new Date()); renderTodos(); } catch (e) { showError(e); }
   tick();
 
   // a Jennilla-kép: a PWA-ban helyi img/jennilla-idle.webp, az iframe-ben a közös asset
