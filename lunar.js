@@ -235,6 +235,135 @@
     return { kind: null, zh: zh, py: py, hu: 'nincs ütközés, nincs 六合 liùhé · harmónia' };
   }
 
+  // ---- 神煞, 空亡, 天德/月德, 五行 旺相休囚死 (mérce), 相刑/六害/六破, 胎元, 建除, 流年 ----
+  var PILLARS3 = ['year', 'month', 'day'];
+
+  function shensha(bz) {
+    var br = {}, out = [];
+    PILLARS3.forEach(function (p) { br[p] = bz[p].branch; });
+    var dayStem = bz.day.stem;
+    D.shenshaMeta.forEach(function (meta) {
+      var t = D.shenshaTables[meta.key], at = [];
+      if (meta.key === 'tianyi' || meta.key === 'wenchang') {
+        var targets = t[dayStem];
+        PILLARS3.forEach(function (p) { if (targets.indexOf(br[p]) >= 0 && at.indexOf(p) < 0) { at.push(p); } });
+      } else {
+        ['year', 'day'].forEach(function (ref) {
+          var target = t[br[ref]];
+          PILLARS3.forEach(function (p) { if (br[p] === target && at.indexOf(p) < 0) { at.push(p); } });
+        });
+      }
+      if (at.length) { out.push({ key: meta.key, zh: meta.zh, py: meta.py, hu: meta.hu, at: at }); }
+    });
+    return out;
+  }
+
+  function kongwang(bz) {
+    var idx = jiaziIndex(bz.day.stem, bz.day.branch);
+    var start = idx - idx % 10;
+    var a = ((start % 12) + 10) % 12, b = ((start % 12) + 11) % 12;
+    return { zh: D.branches[a].zh + D.branches[b].zh, py: D.branches[a].py + D.branches[b].py,
+             xun: '甲' + D.branches[start % 12].zh + '旬',
+             xunPy: 'jiǎ' + D.branches[start % 12].py + 'xún', branches: [a, b] };
+  }
+
+  function tianDeYueDe(bz) {
+    var mb = bz.month.branch, out = {}, at = [], val, i;
+    var td = D.tiandeTable[mb], kind = td[0], v = td[1];
+    if (kind === 'stem') {
+      PILLARS3.forEach(function (p) { if (bz[p].stem === v) { at.push(p); } });
+      val = { zh: D.stems[v].zh, py: D.stems[v].py };
+    } else {
+      PILLARS3.forEach(function (p) { if (bz[p].branch === v) { at.push(p); } });
+      val = { zh: D.branches[v].zh, py: D.branches[v].py };
+    }
+    out.tiande = { zh: D.tiandeMeta.zh, py: D.tiandeMeta.py, hu: D.tiandeMeta.hu, at: at, kind: kind, value: val };
+    var yv = D.yuedeTable[mb], yat = [];
+    PILLARS3.forEach(function (p) { if (bz[p].stem === yv) { yat.push(p); } });
+    out.yuede = { zh: D.yuedeMeta.zh, py: D.yuedeMeta.py, hu: D.yuedeMeta.hu, at: yat, kind: 'stem',
+                  value: { zh: D.stems[yv].zh, py: D.stems[yv].py } };
+    return out;
+  }
+
+  function wangxiang(bz) {
+    var season = D.seasonElem[bz.month.branch];
+    return D.wangxiangOrder[season].map(function (k, i) {
+      var e = D.elems.filter(function (x) { return x.key === k; })[0];
+      return { key: k, zh: e.zh, py: e.py, hu: e.hu, state: D.wangxiangStates[i] };
+    });
+  }
+
+  function branchRelations(a, b) {
+    var low = Math.min(a, b), high = Math.max(a, b);
+    var pair = { zh: D.branches[low].zh + D.branches[high].zh,
+                 py: D.branches[low].py + D.branches[high].py };
+    var out = [];
+    function add(kind, zh, py, hu) { out.push({ kind: kind, zh: zh, py: py, hu: hu, pair: pair }); }
+    if (CHONG[a] === b) { add('chong', '六冲', 'liùchōng', 'ütközés'); }
+    if (HE6[a] === b) { add('he', '六合', 'liùhé', 'harmónia'); }
+    if (D.hai6[a] === b) { add('hai', '六害', 'liùhài', 'ártás'); }
+    if (D.po6[a] === b) { add('po', '六破', 'liùpò', 'törés'); }
+    var triple = D.xingTriples.some(function (t) { return t.indexOf(a) >= 0 && t.indexOf(b) >= 0; });
+    if (a === b && D.selfXing.indexOf(a) >= 0) {
+      add('xing', '自刑', 'zìxíng', 'önmagát bántó feszültség');
+    } else if (a !== b && triple) {
+      add('xing', '三刑', 'sānxíng', 'hármas feszültség');
+    } else if (a !== b && ((a === D.xingPair[0] && b === D.xingPair[1]) || (a === D.xingPair[1] && b === D.xingPair[0]))) {
+      add('xing', '相刑', 'xiāngxíng', 'feszültség (无礼之刑)');
+    }
+    return out;
+  }
+
+  var REL_PAIRS = [['year', 'month', '年×月'], ['year', 'day', '年×日'], ['month', 'day', '月×日']];
+
+  function chartRelations(bz) {
+    var out = [];
+    REL_PAIRS.forEach(function (r) {
+      var rels = branchRelations(bz[r[0]].branch, bz[r[1]].branch);
+      if (rels.length) { out.push({ pair: r[2], zh: rels[0].pair.zh, py: rels[0].pair.py, rels: rels }); }
+    });
+    return out;
+  }
+
+  function taiYuan(bz) {
+    var p = pillar((bz.month.stem + 1) % 10, (bz.month.branch + 3) % 12);
+    p.meta = D.taiyuanMeta;
+    return p;
+  }
+
+  function dayJianchu(bz) {
+    var state = ((bz.day.branch - bz.month.branch) % 12 + 12) % 12;
+    var jc = D.jianchu[state];
+    return { zh: jc.zh, py: jc.py, hu: jc.hu, state: state, good: D.jianchuGood.indexOf(state) >= 0 };
+  }
+
+  function extras(bz) {
+    // a régi lunar-data.js (a bővítés előtt generált) nem tartalmazza a táblákat:
+    // ilyenkor a kiegészítő rétegek kimaradnak, de a widget ettől nem áll meg
+    if (!D.shenshaMeta || !D.tiandeTable || !D.wangxiangStates || !D.xingTriples) { return null; }
+    var td = tianDeYueDe(bz);
+    return { shensha: shensha(bz), kongwang: kongwang(bz), tiande: td.tiande, yuede: td.yuede,
+             wangxiang: wangxiang(bz), relations: chartRelations(bz), taiyuan: taiYuan(bz),
+             jianchu: dayJianchu(bz) };
+  }
+
+  function liunian(bz, solarYear, n) {
+    var out = [];
+    for (var i = 0; i < (n || 4); i++) {
+      var yr = solarYear + i, j = ((yr - 4) % 60 + 60) % 60;
+      var s = j % 10, b = j % 12, p = pillar(s, b), g = D.tenGods[tenGodKey(bz.day.stem, s)];
+      out.push({ year: yr, zh: p.zh, py: p.py, god: { zh: g.zh, py: g.py, hu: g.hu },
+                 rels: branchRelations(b, bz.day.branch) });
+    }
+    return out;
+  }
+
+  function solarYearOf(now) {
+    var y = now.getFullYear();
+    var lichunMin = D.termMoments[(y - FIRST_YEAR) * 24 + 2];
+    return now.getTime() < lichunMin * 60000 ? y - 1 : y;
+  }
+
   function bazi(now) {
     var ms = now.getTime();
     var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
@@ -355,6 +484,43 @@
         failed.push('喜用 1991-02-16');
       }
     }
+    if (bc && bz && extras(bz)) {
+      var ex = extras(bz);
+      if (ex.shensha.map(function (s) { return s.key; }).join(',') !== 'tianyi,wenchang,taohua,jiangxing,jiesha,zaisha') {
+        failed.push('神煞 2026-12-27');
+      }
+      if (ex.kongwang.zh !== '申酉' || ex.kongwang.xun !== '甲戌旬') { failed.push('空亡 2026-12-27'); }
+      if (ex.taiyuan.zh !== '辛卯' || ex.jianchu.zh !== '闭') { failed.push('胎元/建除 2026-12-27'); }
+      if (ex.wangxiang.map(function (w) { return w.state.level; }).join(',') !== '5,4,3,2,1'
+          || ex.wangxiang[0].hu !== 'víz') { failed.push('旺相休囚死 2026-12-27'); }
+      if (ex.relations.length !== 1 || ex.relations[0].zh !== '子午') { failed.push('相刑/六合 2026-12-27'); }
+      // a JS extras egyezzen a Python által a születési chartra számolt extras-szal
+      if (JSON.stringify(extras(bc)) !== JSON.stringify(bc.extras)) {
+        failed.push('extras egyezés a születési chartra (JS ↔ Python)');
+      }
+      var ln = liunian(bc, 2026, 4).map(function (x) {
+        return x.year + ':' + x.zh + ':' + x.god.zh + ':' + x.rels.map(function (r) { return r.kind; }).join('+');
+      }).join('|');
+      if (ln !== '2026:丙午:劫财:|2027:丁未:比肩:|2028:戊申:伤官:he+po+xing|2029:己酉:食神:') {
+        failed.push('流年 2026–2029');
+      }
+      if (ex.tiande.at.join(',') !== '' || ex.yuede.at.join(',') !== '') { failed.push('天德/月德 2026-12-27'); }
+      if (bc.extras.tiande.at.join(',') !== 'day' || bc.extras.tiande.value.zh !== '丁') {
+        failed.push('天德 1991-02-16');
+      }
+      if (bc.extras.kongwang.zh !== '子丑' || bc.extras.taiyuan.zh !== '辛巳'
+          || bc.extras.jianchu.zh !== '平' || bc.extras.wangxiang[0].hu !== 'fa') {
+        failed.push('születési extras 1991-02-16');
+      }
+      if (bc.extras.shensha.map(function (s) { return s.key; }).join(',') !== 'yima,huagai,jiesha') {
+        failed.push('神煞 1991-02-16');
+      }
+      var dy = D.birth.dayun;
+      if (!dy || dy.forward !== false || dy.startYear !== 1995 || dy.list.length !== 8
+          || dy.list[3].zh !== '丙戌' || dy.list[0].god.zh !== '食神' || dy.list[7].god.zh !== '正官') {
+        failed.push('大运 1991-02-16');
+      }
+    }
     var t = currentTerm(new Date(2026, 11, 27, 12, 0));
     if (!t || t.meta.zh !== '冬至') { failed.push('jieqi 2026-12-27'); }
     return { ok: failed.length === 0, failed: failed };
@@ -374,6 +540,10 @@
     luckOf: luckOf,
     luckyHours: luckyHours,
     dayRelation: dayRelation,
+    extras: extras,
+    branchRelations: branchRelations,
+    liunian: liunian,
+    solarYearOf: solarYearOf,
     selfTest: selfTest
   };
 })(window);

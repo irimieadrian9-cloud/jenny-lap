@@ -141,6 +141,38 @@ h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6p
 .hour .h-n { font-size: 10px; color: var(--accent); line-height: 1.3; }
 .hour .h-t { font-size: 10px; color: var(--text3); }
 
+/* ---- 神煞, 空亡, mérce (旺相休囚死), 大运, 流年, mai napi tipp ---- */
+.ss { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.ss li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; }
+.ss-name { color: var(--text); }
+.ss-at { color: var(--text3); font-size: 12px; white-space: nowrap; }
+.merche { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+.m-item { border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255, 255, 255, .025); }
+.m-item .m-elem { font-size: 12px; color: var(--accent); font-weight: 600; }
+.m-item .m-num { font-size: 20px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.m-item .m-lvl { font-size: 11px; color: var(--text2); }
+.m-item .m-hu { font-size: 10px; color: var(--text3); line-height: 1.25; margin-top: 2px; }
+.tip-title { color: var(--text); font-size: 13.5px; }
+.tip { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tip li { font-size: 13.5px; color: var(--text2); line-height: 1.45; }
+.tip b { color: var(--text); font-weight: 600; }
+.tip .ok { color: #9ad6a0; }
+.tip .no { color: #e08a7a; }
+.dy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+.dy-item { border: 1px solid var(--line); border-radius: 10px; padding: 6px 7px; background: rgba(255, 255, 255, .025); }
+.dy-item.now { border-color: rgba(224, 168, 104, .55); background: rgba(224, 168, 104, .07); }
+.dy-item .dy-z { font-size: 16px; font-weight: 600; color: var(--text); }
+.dy-item .dy-g { font-size: 11.5px; color: var(--text2); }
+.dy-item .dy-y { font-size: 11px; color: var(--text3); }
+.dy-item .dy-now { font-size: 10.5px; font-weight: 700; color: var(--accent); }
+.ln { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.ln-row { display: grid; grid-template-columns: 2.6em 4.4em 9em 1fr; gap: 6px; align-items: baseline; font-size: 13px; color: var(--text2); }
+.ln-row.now { color: var(--text); }
+.ln-row .ln-y { color: var(--text3); font-variant-numeric: tabular-nums; }
+.ln-row .ln-z { color: var(--text); font-weight: 600; white-space: nowrap; }
+.ln-row .ln-g { font-size: 11.5px; }
+.ln-row .ln-r { font-size: 11.5px; color: var(--text3); }
+
 /* ---- mai teendők (csak olvasható) ---- */
 .todo-count { font-size: 13px; color: var(--text3); white-space: nowrap; }
 .todo-list { list-style: none; margin: 8px 0 0; padding: 0; }
