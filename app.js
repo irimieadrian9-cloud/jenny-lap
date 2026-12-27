@@ -1,6 +1,6 @@
 /* Jenny-lap – kezdőképernyő-widget: óra, dátum, kínai holdnaptár és BaZi
    (a mai nap és a születési chart), mai teendők (csak olvasható).
-   Minden a telefon localStorage-ában marad. */
+   Ugyanez fut a PWA-ként és a Jenny App képernyőjén (iframe) is. */
 (function () {
   'use strict';
 
@@ -153,6 +153,52 @@
     return h;
   }
 
+  // ---- Mai szerencse: 喜用 elemek/színek/irányok, 六冲/六合, 十二时辰 ----
+  function luckItemsHtml(items) {
+    return items.map(function (it) {
+      return '<span class="lk-item"><span class="lk-elem">' + it.elem.zh + ' ' + it.elem.py + ' · ' + it.elem.hu + '</span>'
+        + '<span class="lk-col">' + it.color.zh + ' ' + it.color.py + ' · ' + it.color.hu + '</span>'
+        + '<span class="lk-dir">' + it.dir.zh + ' ' + it.dir.py + ' · ' + it.dir.hu + '</span></span>';
+    }).join('');
+  }
+
+  function luckHtml(bz, label) {
+    var l = L.luckOf(bz);
+    return '<div class="eyebrow cg-title">喜用 xǐyòng · kedvező elemek (' + label + ' · ' + l.strength + ' 日主)</div>'
+      + '<div class="lk"><div class="lk-row"><span class="lk-lab ok">Kedvező</span><span class="lk-list">'
+      + luckItemsHtml(l.lucky) + '</span></div>'
+      + '<div class="lk-row"><span class="lk-lab no">Kerülendő</span><span class="lk-list">'
+      + luckItemsHtml(l.avoid) + '</span></div></div>';
+  }
+
+  function hoursHtml(bz) {
+    return '<div class="hours">' + L.luckyHours(bz).map(function (h) {
+      return '<div class="hour' + (h.lucky ? ' ok' : ' no') + '"><div class="h-z">' + h.zh
+        + '<span class="h-mark">' + (h.lucky ? '吉' : '忌') + '</span></div>'
+        + '<div class="h-h">' + h.hour.zh + ' ' + h.hour.py + '</div>'
+        + '<div class="h-s">' + h.state.zh + ' ' + h.state.py + (h.noble ? ' · 贵人' : '') + '</div>'
+        + '<div class="h-t">' + h.span + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function luckBlock(bz, bc) {
+    var h = '<div class="sep"></div><div class="eyebrow luck-title">Mai szerencse</div>';
+    h += luckHtml(bz, 'a mai nap');
+    if (bc) {
+      var rel = L.dayRelation(bz.day.branch, bc.day.branch);
+      h += '<div class="line rel">' + rel.zh + ' ' + rel.py + ' · ' + rel.hu
+        + ' <span class="when">(a mai nap ' + D.branches[bz.day.branch].zh + ' a születési nap pillér '
+        + D.branches[bc.day.branch].zh + ' ágán)</span></div>';
+      h += luckHtml(bc, 'a születési chart');
+    }
+    h += '<div class="eyebrow cg-title">十二时辰 · a mai nap órái (吉 = kedvező, 忌 = kerülendő)</div>';
+    h += hoursHtml(bz);
+    h += '<div class="foot">A 喜用 egyszerű, dokumentált szabály: a 日主 ereje (saját elemének darabja '
+      + 'a mérlegben) és a hiányzó elemek. Az óra kedvező, ha a 建除-száma kedvező (建 除 满 定 执 成 开) '
+      + 'és emellett 贵人-óra vagy a 喜用 elem a száza/ága. Mindez a naptól számolva, óra nélkül.</div>';
+    return h;
+  }
+
   function renderLunar(now) {
     var card = $('lunar');
     var lun = L.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -193,6 +239,7 @@
 
     if (bz) { h += chartHtml(bz, '八字 bāzì · a mai nap három pillére', null); }
     if (D.birth && D.birth.chart) { h += chartHtml(D.birth.chart, D.birth.title, D.birth.hourNote); }
+    if (bz) { h += luckBlock(bz, D.birth && D.birth.chart); }
 
     if (fests.length) {
       h += '<div class="sep"></div><div class="eyebrow">节日 jiérì · ünnepek</div><ul class="fest">';
@@ -210,7 +257,7 @@
     card.innerHTML = h;
   }
 
-  // ---- mai teendők (csak olvasható: a lapon nem lehet új teendőt írni) ------ 
+  // ---- mai teendők (csak olvasható: a lapon nem lehet új teendőt írni) ------
   var todoState = null;
 
   function todayKey(now) {
@@ -251,9 +298,20 @@
   renderTodos();
   tick();
 
-  if ('serviceWorker' in navigator) {
+  // ha a Jennilla-kép nincs meg (pl. a Jenny App iframe-jében a build előtt), ne maradjon ott törött kép
+  var dino = $('dino-img');
+  if (dino) {
+    var hideDino = function () { if (dino.parentNode) { dino.parentNode.style.display = 'none'; } };
+    if (dino.complete && !dino.naturalWidth) { hideDino(); } else { dino.addEventListener('error', hideDino); }
+  }
+
+  // A service worker csak a saját (GitHub Pages) PWA-ban kell: a Jenny App iframe-jében
+  // (opaque origin) nem lehet és nem is kell regisztrálni.
+  var topLevel = true;
+  try { topLevel = window.self === window.top; } catch (e) { topLevel = false; }
+  if (topLevel && 'serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
     });
   }
 })();

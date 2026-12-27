@@ -170,6 +170,71 @@
   // 纳音: a pillér 60-as sorszámának párosa a 30 elemű táblából
   function nayinOf(p) { return D.nayin[Math.floor(jiaziIndex(p.stem, p.branch) / 2)]; }
 
+  // ---- 喜用: kedvező elemek, színek, irányok (ugyanaz a szabály, mint a lunar.py-ban) ----
+  var ELEM_CYCLE = ['fa', 'tűz', 'föld', 'fém', 'víz'];
+
+  function luckOf(bz) {
+    var counts = {};
+    bz.elements.forEach(function (e) { counts[e.key] = e.n; });
+    var i = ELEM_CYCLE.indexOf(bz.dayMaster.elem);
+    var resource = ELEM_CYCLE[(i + 4) % 5], same = ELEM_CYCLE[i],
+        child = ELEM_CYCLE[(i + 1) % 5], wealth = ELEM_CYCLE[(i + 2) % 5], officer = ELEM_CYCLE[(i + 3) % 5];
+    var total = 0;
+    Object.keys(counts).forEach(function (k) { total += counts[k]; });
+    var strong = counts[same] * 2 >= total;
+    var core = strong ? [child, wealth, officer] : [resource, same];
+    var missing = D.elems.filter(function (e) { return !counts[e.key]; })
+      .map(function (e) { return e.key; });
+    var lucky = [];
+    core.concat(missing).forEach(function (k) { if (lucky.indexOf(k) < 0) { lucky.push(k); } });
+    var avoid = D.elems.filter(function (e) { return lucky.indexOf(e.key) < 0; })
+      .map(function (e) { return e.key; });
+
+    function items(keys) {
+      return keys.map(function (k) {
+        var e = D.elems.filter(function (x) { return x.key === k; })[0];
+        return { key: k, elem: { zh: e.zh, py: e.py, hu: e.hu },
+                 color: D.elemColors[k], dir: D.elemDirs[k] };
+      });
+    }
+    return { strong: strong, strength: strong ? 'erős' : 'gyenge',
+             luckyKeys: lucky, lucky: items(lucky), avoid: items(avoid) };
+  }
+
+  // ---- szerencse-órák (十二时辰): a naptól számolva, óra nélkül ----------------
+  function luckyHours(bz) {
+    var want = luckOf(bz).luckyKeys;
+    var dayStem = bz.day.stem, dayBranch = bz.day.branch, out = [];
+    for (var b = 0; b < 12; b++) {
+      var stem = (2 * (dayStem % 5) + b) % 10;
+      var st = D.stems[stem], br = D.branches[b];
+      var qi = D.stems[br.hidden[0]].elem;
+      var state = ((b - dayBranch) % 12 + 12) % 12;
+      var jc = D.jianchu[state];
+      var noble = D.noble[dayStem].indexOf(b) >= 0;
+      var lucky = D.jianchuGood.indexOf(state) >= 0
+        && (noble || want.indexOf(st.elem) >= 0 || want.indexOf(qi) >= 0);
+      out.push({ zh: br.zh, py: br.py, span: D.hourSpan[b],
+                 hour: { zh: st.zh + br.zh, py: st.py + br.py },
+                 state: { zh: jc.zh, py: jc.py, hu: jc.hu },
+                 noble: noble, lucky: lucky });
+    }
+    return out;
+  }
+
+  // ---- 六冲 / 六合: a nap ágának viszonya a másik nap ágához ---------------------
+  var CHONG = { 0: 6, 6: 0, 1: 7, 7: 1, 2: 8, 8: 2, 3: 9, 9: 3, 4: 10, 10: 4, 5: 11, 11: 5 };
+  var HE6 = { 0: 1, 1: 0, 2: 11, 11: 2, 3: 10, 10: 3, 4: 9, 9: 4, 5: 8, 8: 5, 6: 7, 7: 6 };
+
+  function dayRelation(a, b) {
+    var low = Math.min(a, b), high = Math.max(a, b);
+    var zh = D.branches[low].zh + D.branches[high].zh;
+    var py = D.branches[low].py + D.branches[high].py;
+    if (CHONG[a] === b) { return { kind: 'chong', zh: zh, py: py, hu: '六冲 liùchōng · ütközés' }; }
+    if (HE6[a] === b) { return { kind: 'he', zh: zh, py: py, hu: '六合 liùhé · harmónia' }; }
+    return { kind: null, zh: zh, py: py, hu: 'nincs ütközés, nincs 六合' };
+  }
+
   function bazi(now) {
     var ms = now.getTime();
     var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
@@ -274,6 +339,24 @@
     if (!bc || bc.elements.map(function (e) { return e.n; }).join(',') !== '2,4,3,3,0') {
       failed.push('születési chart 五行');
     }
+    if (bz) {
+      var lk = luckOf(bz);
+      if (lk.luckyKeys.join(',') !== 'víz,fa' || lk.avoid.join(',') !== 'tűz,föld,fém') {
+        failed.push('喜用 2026-12-27');
+      }
+      var hs = luckyHours(bz).filter(function (h) { return h.lucky; })
+        .map(function (h) { return h.zh; }).join(',');
+      if (hs !== '子,卯,未,酉,亥') { failed.push('szerencse-órák 2026-12-27'); }
+      if (dayRelation(bz.day.branch, 5).zh !== '巳亥' || dayRelation(bz.day.branch, 5).kind !== 'chong') {
+        failed.push('六冲 巳亥');
+      }
+    }
+    if (bc) {
+      var bl = luckOf(bc);
+      if (bl.luckyKeys.join(',') !== 'fa,tűz,víz' || bl.avoid.join(',') !== 'föld,fém') {
+        failed.push('喜用 1991-02-16');
+      }
+    }
     var t = currentTerm(new Date(2026, 11, 27, 12, 0));
     if (!t || t.meta.zh !== '冬至') { failed.push('jieqi 2026-12-27'); }
     return { ok: failed.length === 0, failed: failed };
@@ -290,6 +373,9 @@
     changSheng: changSheng,
     nayinOf: nayinOf,
     elementCounts: elementCounts,
+    luckOf: luckOf,
+    luckyHours: luckyHours,
+    dayRelation: dayRelation,
     selfTest: selfTest
   };
 })(window);
