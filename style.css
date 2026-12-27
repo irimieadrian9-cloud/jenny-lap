@@ -1,0 +1,161 @@
+/* Jenny-lap – sötét, nagy betűs kezdőképernyő-lap */
+:root {
+  --bg: #0b0d10;
+  --card: rgba(255, 255, 255, .038);
+  --line: rgba(255, 255, 255, .075);
+  --text: #ece7dd;
+  --text2: #a7a29a;
+  --text3: #6f6b65;
+  --accent: #e0a868;
+  --accent-ink: #1a1208;
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* finom 日 / 月 háttérkarakterek */
+.glyphs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.glyphs span {
+  position: absolute; line-height: 1; font-weight: 500;
+  color: rgba(224, 168, 104, .055); user-select: none;
+}
+.g1 { top: -4vw; right: -5vw; font-size: 58vw; }
+.g2 { bottom: 4vh; left: -8vw; font-size: 46vw; color: rgba(224, 168, 104, .035); }
+
+main {
+  position: relative; z-index: 1;
+  max-width: 560px; margin: 0 auto;
+  padding: 18px 16px 44px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* ---- óra és dátum ---- */
+.hero { padding: 8px 4px 4px; }
+.time {
+  display: flex; align-items: baseline; justify-content: center; gap: .04em;
+  font-size: clamp(62px, 23vw, 132px); font-weight: 200;
+  letter-spacing: -.03em; line-height: .95;
+  font-variant-numeric: tabular-nums;
+}
+.time #sec {
+  font-size: .32em; font-weight: 400; letter-spacing: 0;
+  color: var(--accent); margin-left: .14em; min-width: 1.4em;
+}
+.hero-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  margin-top: 4px; padding: 0 4px;
+}
+.date { min-width: 0; }
+#date-line { font-size: 20px; letter-spacing: .01em; }
+.weekday { font-size: 27px; font-weight: 600; color: var(--accent); margin-top: 1px; }
+.dino {
+  flex: none; width: 88px; height: 88px; padding: 3px;
+  border-radius: 26px; background: #f2ece1;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .38);
+  transform: rotate(2.5deg);
+}
+.dino img { display: block; width: 100%; height: 100%; border-radius: 22px; object-fit: cover; }
+
+/* ---- kártyák ---- */
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px 16px 18px;
+}
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; font-size: 17px; font-weight: 600; }
+h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6px; letter-spacing: .02em; }
+.eyebrow { font-size: 12.5px; letter-spacing: .06em; color: var(--text3); }
+.sep { height: 1px; background: var(--line); margin: 14px 0 12px; }
+.line { font-size: 15px; color: var(--text2); line-height: 1.5; }
+.line.strong { color: var(--text); font-size: 17px; }
+.line .when { color: var(--accent); }
+
+/* ---- holdnaptár ---- */
+.lunar-main { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; }
+.lunar-month { font-size: 42px; font-weight: 600; letter-spacing: .05em; }
+.lunar-day { font-size: 42px; font-weight: 200; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ---- BaZi ---- */
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.pillar {
+  background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
+  border-radius: 14px; padding: 9px 6px 10px; text-align: center;
+}
+.pillar .p-lab { font-size: 10.5px; color: var(--text3); line-height: 1.3; }
+.pillar .p-zh { font-size: 27px; font-weight: 600; letter-spacing: .06em; margin-top: 3px; }
+.pillar .p-py { font-size: 12.5px; color: var(--text2); margin-top: 1px; }
+.pillar.day .p-zh { color: var(--accent); }
+.dm { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; }
+.dm-line { font-size: 14.5px; color: var(--text2); line-height: 1.5; }
+.dm-line b { color: var(--text); font-weight: 600; }
+.dm-line .big { color: var(--text); font-size: 16px; font-weight: 600; }
+.dm-note { font-size: 13px; color: var(--text3); font-style: italic; line-height: 1.45; }
+.foot { font-size: 12px; color: var(--text3); margin-top: 10px; line-height: 1.45; }
+.foot.warn { color: #e08a7a; }
+
+/* ---- ünnepek ---- */
+.fest { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fest li { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; }
+.fest .name { color: var(--text); }
+.fest .when { color: var(--accent); white-space: nowrap; }
+
+/* ---- teendők ---- */
+.todo-count { font-size: 13px; color: var(--text3); white-space: nowrap; }
+.todo-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+.todo-item:last-child { border-bottom: 0; }
+.todo-check {
+  flex: none; width: 26px; height: 26px; padding: 0;
+  border-radius: 50%; border: 1.5px solid var(--text3); background: transparent;
+  color: transparent; font-size: 13px; line-height: 1; cursor: pointer;
+}
+.todo-item.done .todo-check { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.todo-text { flex: 1; font-size: 16px; word-break: break-word; line-height: 1.35; }
+.todo-item.done .todo-text { color: var(--text3); text-decoration: line-through; }
+.todo-del {
+  flex: none; background: none; border: 0; color: var(--text3);
+  font-size: 20px; line-height: 1; padding: 4px 6px; cursor: pointer;
+}
+.todo-add { display: flex; gap: 8px; margin-top: 10px; }
+.todo-add input {
+  flex: 1; min-width: 0; font-size: 16px; color: var(--text);
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line);
+  border-radius: 12px; padding: 11px 12px; outline: none;
+}
+.todo-add input:focus { border-color: var(--accent); }
+.todo-add button {
+  flex: none; width: 48px; border: 0; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 26px; line-height: 1; cursor: pointer;
+}
+.empty { font-size: 14px; color: var(--text3); padding: 8px 2px 2px; }
+
+/* ---- jegyzet, üzenet ---- */
+textarea {
+  width: 100%; margin-top: 10px; min-height: 96px; resize: vertical;
+  font: inherit; font-size: 16px; line-height: 1.45; color: var(--text);
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px; outline: none;
+}
+textarea::placeholder { color: var(--text3); }
+textarea:focus { border-color: var(--accent); }
+.saved { font-size: 12px; color: var(--text3); margin-top: 6px; min-height: 16px; }
+
+@media (max-width: 360px) {
+  .lunar-month, .lunar-day { font-size: 36px; }
+  .pillar .p-zh { font-size: 23px; }
+  .dino { width: 76px; height: 76px; }
+}

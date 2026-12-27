@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jenny-lap</title>
+<meta name="theme-color" content="#0b0d10">
+<meta name="description" content="Kezdőképernyő-lap: óra, dátum, kínai holdnaptár és BaZi, teendők, jegyzet">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jenny-lap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glyphs" aria-hidden="true"><span class="g1">日</span><span class="g2">月</span></div>
+
+<main id="app">
+  <section class="hero" aria-label="Óra és dátum">
+    <div class="time"><span id="hhmm">--:--</span><span id="sec">--</span></div>
+    <div class="hero-foot">
+      <div class="date">
+        <div id="date-line">…</div>
+        <div id="weekday" class="weekday"></div>
+      </div>
+      <div class="dino"><img src="img/jennilla-idle.webp" alt="Jennilla, a kis dinó" width="84" height="84"></div>
+    </div>
+  </section>
+
+  <section class="card" id="lunar" aria-label="Kínai holdnaptár és BaZi"></section>
+
+  <section class="card" aria-label="Mai teendők">
+    <div class="card-head">
+      <h2>Mai teendők <span class="zh">今日 jīnrì · ma</span></h2>
+      <span class="todo-count" id="todo-count"></span>
+    </div>
+    <ul class="todo-list" id="todo-list"></ul>
+    <div class="todo-add">
+      <input id="todo-input" type="text" placeholder="Új teendő…" autocomplete="off" enterkeyhint="done">
+      <button type="button" id="todo-add" aria-label="Hozzáadás">+</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Jegyzet">
+    <div class="card-head"><h2>Jegyzet <span class="zh">笔记 bǐjì · jegyzet</span></h2></div>
+    <textarea id="note" placeholder="Ide írhatsz bármit…" rows="4"></textarea>
+    <div class="saved" id="note-state"></div>
+  </section>
+
+  <section class="card" aria-label="Jenny-nek írok">
+    <div class="card-head"><h2>Jenny-nek írok <span class="zh">留言 liúyán · üzenet</span></h2></div>
+    <textarea id="msg" placeholder="Üzenet Jennynek…" rows="4"></textarea>
+    <div class="saved" id="msg-state"></div>
+  </section>
+</main>
+
+<script src="lunar-data.js"></script>
+<script src="lunar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
