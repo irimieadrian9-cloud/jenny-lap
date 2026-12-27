@@ -478,17 +478,66 @@
   try { todoState = loadTodos(new Date()); renderTodos(); } catch (e) { showError(e); }
   tick();
 
-  // a Jennilla-kép: a PWA-ban helyi img/jennilla-idle.webp, az iframe-ben a közös asset
+  // a Jennilla képei: a PWA-ban helyi img/jennilla-*.webp, az iframe-ben a közös asset
   var topLevel = true;
   try { topLevel = window.self === window.top; } catch (e) { topLevel = false; }
+  var DINO_DIR = topLevel ? 'img/jennilla-'
+    : DINO_FALLBACK.replace(/jenny-idle\.webp$/, 'jenny-');
+  function dinoFrame(name) { return DINO_DIR + name + '.webp'; }
+
   var dino = $('dino-img');
   if (dino) {
+    // az iframe-ben (idegen origin, token az index.html URL-jében) a relatív kép nem
+    // töltődik le: ott eleve a közös asset útvonalát állítjuk be, hibaüzenet nélkül
+    if (!topLevel) { dino.setAttribute('src', dinoFrame('idle')); }
     var dinoFailed = function () {
       if (dino.getAttribute('src') !== DINO_FALLBACK) { dino.setAttribute('src', DINO_FALLBACK); return; }
       if (dino.parentNode) { dino.parentNode.style.display = 'none'; }
     };
     dino.addEventListener('error', dinoFailed);
     if (dino.complete && !dino.naturalWidth) { dinoFailed(); }
+  }
+
+  // ---- Jennilla színész: kb. 15–31 másodpercenként egy rövid jelenet -----------
+  // A keret (.dino) és a kép mérete nem változik: csak az img src-je és a transform
+  // mozog, így a lap nem ugrál. Reduced-motion esetén a kép állva marad.
+  var reducedMotion = false;
+  try { reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var SCENES = {
+    // 4 kocka × 500 ms = 2,0 s: integetés (hello1, idle, hello1, hello1), helyben
+    hello: { frames: ['hello1', 'idle', 'hello1', 'hello1'], step: 500, shift: 0 },
+    // 6 kocka × 300 ms = 1,8 s: séta (walk1/walk2 váltakozva), közben 6 px-rel arébb
+    // csúszik (transform az img-en), a jelenet végén visszacsúszik a helyére
+    walk: { frames: ['walk1', 'walk2', 'walk1', 'walk2', 'walk1', 'walk2'], step: 300, shift: 6 }
+  };
+
+  function playScene(img, name) {
+    var scene = SCENES[name], i = 0;
+    img.style.transition = 'transform .25s ease';
+    (function step() {
+      if (i >= scene.frames.length) {
+        img.style.transform = '';
+        img.style.transition = '';
+        img.setAttribute('src', dinoFrame('idle'));
+        return;
+      }
+      if (scene.shift) {
+        img.style.transform = 'translateX('
+          + Math.round(scene.shift * (i + 1) / scene.frames.length) + 'px)';
+      }
+      img.setAttribute('src', dinoFrame(scene.frames[i]));
+      i += 1;
+      setTimeout(step, scene.step);
+    })();
+  }
+
+  if (dino && !reducedMotion) {
+    (function schedule() {
+      setTimeout(function () {
+        playScene(dino, Math.random() < 0.5 ? 'hello' : 'walk');
+        schedule();
+      }, 15000 + Math.floor(Math.random() * 16000));
+    })();
   }
 
   // A service worker csak a saját (GitHub Pages) PWA-ban kell: a Jenny App iframe-jében

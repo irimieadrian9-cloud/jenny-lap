@@ -13,7 +13,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<script>
+// A Jenny App iframe-je az index.html-t tokenes URL-lel nyitja (?token=…&theme=…), a
+// relatív alerőforrásokat viszont token nélkül kérné a böngésző – ezért a kérdőjeles
+// részt a helyi fájlok URL-jéhez hozzáfűzzük. A PWA-ban a location.search üres.
+(function () {
+  var q = location.search || '';
+  document.write('<link rel="stylesheet" href="style.css' + q + '">');
+})();
+</script>
 </head>
 <body>
 <div class="glyphs" aria-hidden="true"><span class="g1">日</span><span class="g2">月</span></div>
@@ -41,8 +49,13 @@
   </section>
 </main>
 
-<script src="lunar-data.js"></script>
-<script src="lunar.js"></script>
-<script src="app.js"></script>
+<script>
+(function () {
+  var q = location.search || '';
+  document.write('<script src="lunar-data.js' + q + '"><' + '/script>');
+  document.write('<script src="lunar.js' + q + '"><' + '/script>');
+  document.write('<script src="app.js' + q + '"><' + '/script>');
+})();
+</script>
 </body>
 </html>
