@@ -232,7 +232,7 @@
     var py = D.branches[low].py + D.branches[high].py;
     if (CHONG[a] === b) { return { kind: 'chong', zh: zh, py: py, hu: '六冲 liùchōng · ütközés' }; }
     if (HE6[a] === b) { return { kind: 'he', zh: zh, py: py, hu: '六合 liùhé · harmónia' }; }
-    return { kind: null, zh: zh, py: py, hu: 'nincs ütközés, nincs 六合' };
+    return { kind: null, zh: zh, py: py, hu: 'nincs ütközés, nincs 六合 liùhé · harmónia' };
   }
 
   function bazi(now) {
@@ -324,6 +324,16 @@
       if (bz.stemGods.year.zh !== '伤官' || bz.stemGods.month.zh !== '正官') {
         failed.push('tíz isten a látható szárakon 2026-12-27');
       }
+      var lk = luckOf(bz);
+      if (lk.luckyKeys.join(',') !== 'víz,fa' || lk.avoid.join(',') !== 'tűz,föld,fém') {
+        failed.push('喜用 2026-12-27');
+      }
+      var hs = luckyHours(bz).filter(function (h) { return h.lucky; })
+        .map(function (h) { return h.zh; }).join(',');
+      if (hs !== '子,卯,未,酉,亥') { failed.push('szerencse-órák 2026-12-27'); }
+      if (dayRelation(bz.day.branch, 5).zh !== '巳亥' || dayRelation(bz.day.branch, 5).kind !== 'chong') {
+        failed.push('六冲 巳亥');
+      }
     }
     if (changSheng(0, 11).zh !== '长生' || changSheng(4, 2).zh !== '长生' || changSheng(6, 2).zh !== '绝') {
       failed.push('十二长生 tábla');
@@ -338,18 +348,6 @@
     }
     if (!bc || bc.elements.map(function (e) { return e.n; }).join(',') !== '2,4,3,3,0') {
       failed.push('születési chart 五行');
-    }
-    if (bz) {
-      var lk = luckOf(bz);
-      if (lk.luckyKeys.join(',') !== 'víz,fa' || lk.avoid.join(',') !== 'tűz,föld,fém') {
-        failed.push('喜用 2026-12-27');
-      }
-      var hs = luckyHours(bz).filter(function (h) { return h.lucky; })
-        .map(function (h) { return h.zh; }).join(',');
-      if (hs !== '子,卯,未,酉,亥') { failed.push('szerencse-órák 2026-12-27'); }
-      if (dayRelation(bz.day.branch, 5).zh !== '巳亥' || dayRelation(bz.day.branch, 5).kind !== 'chong') {
-        failed.push('六冲 巳亥');
-      }
     }
     if (bc) {
       var bl = luckOf(bc);

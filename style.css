@@ -7,7 +7,6 @@
   --text2: #a7a29a;
   --text3: #6f6b65;
   --accent: #e0a868;
-  --accent-ink: #1a1208;
   --radius: 22px;
 }
 
@@ -28,10 +27,7 @@ body {
 
 /* finom 日 / 月 háttérkarakterek */
 .glyphs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.glyphs span {
-  position: absolute; line-height: 1; font-weight: 500;
-  color: rgba(224, 168, 104, .055); user-select: none;
-}
+.glyphs span { position: absolute; line-height: 1; font-weight: 500; color: rgba(224, 168, 104, .055); user-select: none; }
 .g1 { top: -4vw; right: -5vw; font-size: 58vw; }
 .g2 { bottom: 4vh; left: -8vw; font-size: 46vw; color: rgba(224, 168, 104, .035); }
 
@@ -47,33 +43,18 @@ main {
 .time {
   display: flex; align-items: baseline; justify-content: center; gap: .04em;
   font-size: clamp(62px, 23vw, 132px); font-weight: 200;
-  letter-spacing: -.03em; line-height: .95;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em; line-height: .95; font-variant-numeric: tabular-nums;
 }
-.time #sec {
-  font-size: .32em; font-weight: 400; letter-spacing: 0;
-  color: var(--accent); margin-left: .14em; min-width: 1.4em;
-}
-.hero-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  margin-top: 4px; padding: 0 4px;
-}
+.time #sec { font-size: .32em; font-weight: 400; letter-spacing: 0; color: var(--accent); margin-left: .14em; min-width: 1.4em; }
+.hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 4px; padding: 0 4px; }
 .date { min-width: 0; }
 #date-line { font-size: 20px; letter-spacing: .01em; }
 .weekday { font-size: 27px; font-weight: 600; color: var(--accent); margin-top: 1px; }
-.dino {
-  flex: none; width: 88px; height: 88px; padding: 3px;
-  border-radius: 26px; background: #f2ece1;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .38);
-  transform: rotate(2.5deg);
-}
+.dino { flex: none; width: 88px; height: 88px; padding: 3px; border-radius: 26px; background: #f2ece1; box-shadow: 0 10px 26px rgba(0, 0, 0, .38); transform: rotate(2.5deg); }
 .dino img { display: block; width: 100%; height: 100%; border-radius: 22px; object-fit: cover; }
 
 /* ---- kártyák ---- */
-.card {
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 16px 16px 18px;
-}
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 18px; }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 h2 { margin: 0; font-size: 17px; font-weight: 600; }
 h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6px; letter-spacing: .02em; }
@@ -92,10 +73,7 @@ h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6p
 
 /* ---- BaZi ---- */
 .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.pillar {
-  background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
-  border-radius: 14px; padding: 9px 6px 10px; text-align: center;
-}
+.pillar { background: rgba(255, 255, 255, .035); border: 1px solid var(--line); border-radius: 14px; padding: 9px 6px 10px; text-align: center; }
 .pillar .p-lab { font-size: 10.5px; color: var(--text3); line-height: 1.3; }
 .pillar .p-zh { font-size: 27px; font-weight: 600; letter-spacing: .06em; margin-top: 3px; }
 .pillar .p-py { font-size: 12.5px; color: var(--text2); margin-top: 1px; }
@@ -105,29 +83,18 @@ h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6p
 /* 藏干 rejtett szárak */
 .cg-title { margin-top: 12px; }
 .cg { margin-top: 6px; display: flex; flex-direction: column; gap: 7px; }
-.cg-row {
-  background: rgba(255, 255, 255, .028); border: 1px solid var(--line);
-  border-radius: 12px; padding: 8px 10px;
-}
+.cg-row { background: rgba(255, 255, 255, .028); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
 .cg-head { font-size: 12.5px; color: var(--text3); }
 .cg-head b { color: var(--text); font-weight: 600; }
-.cg-item {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  font-size: 13.5px; line-height: 1.5;
-}
+.cg-item { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; line-height: 1.5; }
 .cg-item .s { color: var(--text); white-space: nowrap; }
 .cg-item .g { color: var(--text2); text-align: right; }
 
 /* 五行 elemszám */
 .elems { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.elem {
-  font-size: 13px; color: var(--text2);
-  background: rgba(255, 255, 255, .04); border: 1px solid var(--line);
-  border-radius: 999px; padding: 4px 10px;
-}
+.elem { font-size: 13px; color: var(--text2); background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
 .elem .e-zh { color: var(--accent); font-weight: 600; }
 .elem b { color: var(--text); font-weight: 600; }
-.elem .e-en { color: var(--text3); }
 
 .dm { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; }
 .dm-line { font-size: 14.5px; color: var(--text2); line-height: 1.5; }
@@ -150,6 +117,30 @@ h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6p
 .fest .name { color: var(--text); }
 .fest .when { color: var(--accent); white-space: nowrap; }
 
+/* ---- Mai szerencse: 喜用, színek, irányok, 十二时辰 ---- */
+.luck-title { color: var(--text); font-size: 13.5px; letter-spacing: .04em; }
+.lk { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.lk-row { display: flex; gap: 8px; align-items: baseline; }
+.lk-lab { flex: none; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+.lk-lab.ok { background: rgba(120, 200, 130, .14); color: #9ad6a0; }
+.lk-lab.no { background: rgba(224, 120, 100, .14); color: #e08a7a; }
+.lk-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.lk-item { font-size: 12px; color: var(--text2); line-height: 1.35; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; }
+.lk-item .lk-elem { display: block; color: var(--accent); font-weight: 600; }
+.lk-item .lk-col, .lk-item .lk-dir { display: block; font-size: 11.5px; color: var(--text2); }
+.rel { margin-top: 8px; color: var(--text); }
+.rel .when { color: var(--text3); }
+.hours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+.hour { border: 1px solid var(--line); border-radius: 10px; padding: 5px 4px; text-align: center; background: rgba(255, 255, 255, .025); }
+.hour.ok { border-color: rgba(120, 200, 130, .38); }
+.hour .h-z { font-size: 14px; font-weight: 600; }
+.hour .h-mark { display: block; font-size: 10px; font-weight: 700; margin-top: 1px; color: #e08a7a; }
+.hour.ok .h-mark { color: #9ad6a0; }
+.hour .h-h { font-size: 10.5px; color: var(--text2); }
+.hour .h-s { font-size: 10px; color: var(--text3); line-height: 1.3; }
+.hour .h-n { font-size: 10px; color: var(--accent); line-height: 1.3; }
+.hour .h-t { font-size: 10px; color: var(--text3); }
+
 /* ---- mai teendők (csak olvasható) ---- */
 .todo-count { font-size: 13px; color: var(--text3); white-space: nowrap; }
 .todo-list { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -160,36 +151,6 @@ h2 .zh { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 6p
 .todo-text { flex: 1; font-size: 16px; word-break: break-word; line-height: 1.35; }
 .todo-item.done .todo-text { color: var(--text3); text-decoration: line-through; }
 .empty { font-size: 14px; color: var(--text3); padding: 8px 2px 2px; }
-
-/* ---- Mai szerencse: 喜用, színek, irányok, 十二时辰 ---- */
-.luck-title { color: var(--text); font-size: 13.5px; letter-spacing: .04em; }
-.lk { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-.lk-row { display: flex; gap: 8px; align-items: baseline; }
-.lk-lab { flex: none; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
-.lk-lab.ok { background: rgba(120, 200, 130, .14); color: #9ad6a0; }
-.lk-lab.no { background: rgba(224, 120, 100, .14); color: #e08a7a; }
-.lk-list { display: flex; flex-wrap: wrap; gap: 5px; }
-.lk-item {
-  font-size: 12px; color: var(--text2); line-height: 1.35;
-  background: rgba(255, 255, 255, .04); border: 1px solid var(--line);
-  border-radius: 10px; padding: 4px 8px;
-}
-.lk-item .lk-elem { display: block; color: var(--accent); font-weight: 600; }
-.lk-item .lk-col, .lk-item .lk-dir { display: block; font-size: 11.5px; color: var(--text2); }
-.rel { margin-top: 8px; color: var(--text); }
-.rel .when { color: var(--text3); }
-.hours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
-.hour {
-  border: 1px solid var(--line); border-radius: 10px; padding: 5px 4px;
-  text-align: center; background: rgba(255, 255, 255, .025);
-}
-.hour.ok { border-color: rgba(120, 200, 130, .38); }
-.hour .h-z { font-size: 15px; font-weight: 600; }
-.hour .h-mark { font-size: 10px; font-weight: 700; margin-left: 3px; color: #e08a7a; }
-.hour.ok .h-mark { color: #9ad6a0; }
-.hour .h-h { font-size: 10.5px; color: var(--text2); }
-.hour .h-s { font-size: 10px; color: var(--text3); }
-.hour .h-t { font-size: 10px; color: var(--text3); }
 
 @media (max-width: 360px) {
   .lunar-month, .lunar-day { font-size: 36px; }
