@@ -162,6 +162,10 @@
       + d.value.zh + ' ' + d.value.py + ' — ' + who + '</div>';
   }
 
+  function exNote(key) {
+    return (D.explain && D.explain[key]) ? '<div class="dm-note">' + D.explain[key] + '</div>' : '';
+  }
+
   function mercheHtml(bz, ex) {
     // a klasszikus ötfokú mérce: 旺 5 – 相 4 – 休 3 – 囚 2 – 死 1 (nem pontszám)
     var h = '<div class="sep"></div><div class="eyebrow">五行 旺相休囚死 · klasszikus ötfokú mérce (nem pontszám)</div>';
@@ -171,10 +175,11 @@
         + w.state.zh + ' ' + w.state.py + '</div>'
         + '<div class="m-hu">' + w.state.hu + '</div></div>';
     }).join('') + '</div>';
+    h += exNote('wangxiang');
     h += '<div class="dm"><div class="dm-line"><b>十二长生 ' + "shí'èr chángshēng" + ' · mérce</b> a nap mestere ('
       + bz.dayMaster.zh + ' ' + bz.dayMaster.py + ') a havi ágon (' + bz.monthBranch.zh + ' '
       + bz.monthBranch.py + '): <span class="big">' + bz.changSheng.zh + ' ' + bz.changSheng.py
-      + '</span> · ' + bz.changSheng.hu + '</div></div>';
+      + '</span> · ' + bz.changSheng.hu + '</div>' + exNote('changSheng') + '</div>';
     h += '<div class="foot">A mérce a klasszikus 旺 5 – 相 4 – 休 3 – 囚 2 – 死 1 fokozat (az évszak = a hónap ága '
       + 'szerint) – nem 0–100 pontszám; a 十二长生 a nap mesterének életerő-fokozata a havi ágon.</div>';
     return h;
@@ -184,9 +189,12 @@
     var ex = L.extras(bz);
     if (!ex) { return ''; }
     var h = '<div class="sep"></div><div class="eyebrow">神煞 shénshā · jelölő csillagok</div>';
+    h += exNote('shensha');
     if (ex.shensha.length) {
       h += '<ul class="ss">' + ex.shensha.map(function (s) {
-        return '<li><span class="ss-name">' + s.zh + ' ' + s.py + ' · ' + s.hu + '</span>'
+        var e = D.shenshaExp && D.shenshaExp[s.key];
+        return '<li><span class="ss-name">' + s.zh + ' ' + s.py + ' · ' + s.hu
+          + (e ? '<br><span class="dm-note">' + e + '</span>' : '') + '</span>'
           + '<span class="ss-at">' + s.at.map(function (k) { return D.pillarBranchLabel[k]; }).join(', ')
           + '</span></li>';
       }).join('') + '</ul>';
@@ -195,8 +203,8 @@
     }
     h += '<div class="dm">';
     h += '<div class="dm-line"><b>空亡 kōngwáng · üres ágak</b> <span class="big">' + ex.kongwang.zh + ' '
-      + ex.kongwang.py + '</span> · ' + ex.kongwang.xun + ' ' + ex.kongwang.xunPy + '</div>';
-    h += deHtml(ex.tiande) + deHtml(ex.yuede);
+      + ex.kongwang.py + '</span> · ' + ex.kongwang.xun + ' ' + ex.kongwang.xunPy + '</div>' + exNote('kongwang');
+    h += deHtml(ex.tiande) + deHtml(ex.yuede) + exNote('tiande');
     if (ex.relations.length) {
       h += '<div class="dm-line"><b>相刑 · 六害 · 六破</b> ' + ex.relations.map(function (r) {
         return r.pair + ' ' + r.zh + ' ' + r.py + ': ' + r.rels.map(function (x) {
@@ -206,11 +214,12 @@
     } else {
       h += '<div class="dm-line"><b>相刑 · 六害 · 六破</b> a három ág között nincs</div>';
     }
+    h += exNote('relations');
     h += '<div class="dm-line"><b>胎元 tāi yuán</b> <span class="big">' + ex.taiyuan.zh + ' ' + ex.taiyuan.py
-      + '</span> · ' + ex.taiyuan.meta.hu + '</div>';
+      + '</span> · ' + ex.taiyuan.meta.hu + '</div>' + exNote('taiyuan');
     h += '<div class="dm-line"><b>建除十二神 · a nap</b> <span class="big">' + ex.jianchu.zh + ' '
       + ex.jianchu.py + '</span> · ' + ex.jianchu.hu
-      + ' — ' + (ex.jianchu.good ? 'kedvező nap' : 'semleges / óvatos nap') + '</div>';
+      + ' — ' + (ex.jianchu.good ? 'kedvező nap' : 'semleges / óvatos nap') + '</div>' + exNote('jianchu');
     h += '</div>';
     h += mercheHtml(bz, ex);
     return h;
@@ -230,6 +239,7 @@
         + '<div class="dy-y">' + p.from + '–' + p.to + ' · ' + p.age + ' éves</div>'
         + (cur ? '<div class="dy-now">most</div>' : '') + '</div>';
     }).join('') + '</div>';
+    h += exNote('dayun');
     h += '<div class="foot">大运 dà yùn: a hónap pillérből indul, 10 éves szakaszok. Irány: 阳男阴女 顺 (előre), '
       + '阴男阳女 逆 (hátrafelé) – Adrian férfi, 辛未 év (辛 jin) → 逆. A 起运 életkor: a születéstől az előző '
       + '节 jié (jieqi-pillanat) távolsága, 3 nap = 1 év; az óra nem ismert, ezért déli közelítés (kb. ±1 év).</div>';
@@ -250,6 +260,7 @@
         + '<span class="ln-g">' + x.god.zh + ' ' + x.god.py + ' · ' + x.god.hu + '</span>'
         + '<span class="ln-r">' + rels + '</span></div>';
     }).join('') + '</div>';
+    h += exNote('liunian');
     h += '<div class="foot">流年 liúnián: az év gan-zhi pillére a 立春-tól, a nap mesteréhez ('
       + bz.dayMaster.zh + ' ' + bz.dayMaster.py + ') mért 十神 shíshén-nel; a 六冲/六合/六害/六破/相刑 a nap '
       + 'pillér (' + bz.day.zh + ') ágához mérve.</div>';
@@ -284,8 +295,108 @@
       + (tone.good.length ? tone.good.join('; ') : 'nincs')
       + ' · <span class="no">vigyázó:</span> ' + (tone.bad.length ? tone.bad.join('; ') : 'nincs')
       + (tone.neutral.length ? ' · semleges: ' + tone.neutral.join('; ') : '') + '</li>';
-    h += '</ul><div class="foot">A 宜/忌 a hagyományos almanach (黄历) 建除-táblája – a régi változatok '
+    h += '</ul>';
+    h += exNote('jianchu');
+    h += '<div class="foot">A 宜/忌 a hagyományos almanach (黄历) 建除-táblája – a régi változatok '
       + 'részleteikben eltérnek; a 神煞 jelek a három ágból (év, hónap, nap) számolva, az óra-pillér nélkül.</div>';
+    return h;
+  }
+
+  function atText(at) {
+    return at.length
+      ? at.map(function (k) { return D.pillarBranchLabel[k]; }).join(', ')
+      : 'nincs a chart három ágában';
+  }
+
+  function classicalHtml(bz) {
+    var ex = L.extras(bz);
+    if (!ex || !ex.lushen) { return ''; }
+    var h = '<div class="sep"></div><div class="eyebrow">禄神 · 羊刃 · 红鸾 · 天喜</div><div class="dm">';
+    h += '<div class="dm-line"><b>禄神 lùshén</b> <span class="big">' + ex.lushen.branch.zh + ' '
+      + ex.lushen.branch.py + '</span> — ' + atText(ex.lushen.at) + '</div>' + exNote('lushen');
+    h += '<div class="dm-line"><b>' + ex.yangren.zh + ' ' + ex.yangren.py + '</b> '
+      + (ex.yangren.kind === 'yin' ? '(<span class="big">' : '<span class="big">')
+      + ex.yangren.branch.zh + ' ' + ex.yangren.branch.py + '</span>'
+      + (ex.yangren.kind === 'yin' ? ')' : '') + ' — ' + atText(ex.yangren.at) + '</div>'
+      + '<div class="dm-note">' + ex.yangren.note + '</div>' + exNote('yangren');
+    h += '<div class="dm-line"><b>红鸾 hóngluán</b> <span class="big">' + ex.hongluan.branch.zh + ' '
+      + ex.hongluan.branch.py + '</span> — ' + atText(ex.hongluan.at) + '</div>' + exNote('hongluan');
+    h += '<div class="dm-line"><b>天喜 tiānxǐ</b> <span class="big">' + ex.tianxi.branch.zh + ' '
+      + ex.tianxi.branch.py + '</span> — ' + atText(ex.tianxi.at) + '</div>' + exNote('tianxi');
+    h += '<div class="dm-note">Az év ága (' + bz.year.zh + ') adja a 红鸾-t, és annak 六冲 párja a 天喜.</div>';
+    h += '</div>';
+
+    h += '<div class="sep"></div><div class="eyebrow">特殊 nap-pillérek · a nap pilléren (' + bz.day.zh + ')</div><div class="dm">';
+    ex.specialDays.days.forEach(function (d) {
+      h += '<div class="dm-line"><b>' + d.zh + ' ' + d.py + '</b> — '
+        + (d.hit ? '<b>találat</b>' : 'nem találat')
+        + (d.key === 'tianshe' ? ' · az évszak a hónap ágából: ' + ex.specialDays.season + ' → '
+          + ex.specialDays.tianshe.zh + ' ' + ex.specialDays.tianshe.py : '') + '</div>'
+        + '<div class="dm-note">' + d.hu + '</div>';
+    });
+    h += '</div>';
+
+    h += '<div class="sep"></div><div class="eyebrow">三奇 sānqí · a három nemes csillag</div><div class="dm">';
+    h += '<div class="dm-line">a chart szárai (év–hónap–nap): <b>' + ex.sanqi.chartStems.zh + '</b> — '
+      + (ex.sanqi.hit ? 'teljes 三奇' : 'nincs teljes 三奇') + '</div>';
+    h += '<div class="dm-line">' + ex.sanqi.groups.map(function (g) {
+      return (g.ok ? '✓ ' : '') + g.zh + ' ' + g.py + ' (' + g.stems + ')';
+    }).join(' · ') + '</div>' + exNote('sanqi');
+    h += '</div>';
+
+    h += '<div class="sep"></div><div class="eyebrow">三合 · 三会 · 半合 · a három ágon</div><div class="dm">';
+    if (ex.combos.length) {
+      ex.combos.forEach(function (c) {
+        h += '<div class="dm-line"><b>' + c.zh + ' ' + c.py + '</b> ' + c.group + ' ' + c.groupPy
+          + ' · ' + c.hu + ' — ' + atText(c.at) + '</div>';
+      });
+    } else {
+      h += '<div class="dm-line">a három ág (' + bz.year.zh + ' ' + bz.month.zh + ' ' + bz.day.zh
+        + ') között nincs 三合, 三会 vagy 半合</div>';
+    }
+    h += exNote('combos') + '</div>';
+
+    h += '<div class="sep"></div><div class="eyebrow">格局 géjü · a chart alaphangja</div><div class="dm">';
+    h += '<div class="dm-line"><b>' + ex.geju.zh + ' ' + ex.geju.py + '</b> · ' + ex.geju.hu + '</div>';
+    h += '<div class="dm-line">a hónap ága ' + ex.geju.monthBranch.zh + ' ' + ex.geju.monthBranch.py
+      + ' → 本气 ' + ex.geju.qi.zh + ' ' + ex.geju.qi.py + ' → ' + ex.geju.god.zh + ' ' + ex.geju.god.py
+      + ' (' + ex.geju.god.hu + ')</div>' + exNote('geju')
+      + '<div class="dm-note">' + ex.geju.note + '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  function liuyueHtml(bz) {
+    if (!D.liuyueMeta || !D.sanhe || !L.liuyue) { return ''; }
+    var now = new Date();
+    var yr = L.solarYearOf(now);
+    var mz = L.bazi(now).month.branch;
+    var curM = ((mz + 11) % 12) || 12;
+    var ly = L.liuyue(bz.day.stem, yr);
+    var h = '<div class="sep"></div><div class="eyebrow">流月 liúyuè · ' + yr + ' év 12 hónapjának pillérei</div>';
+    h += '<div class="ln">' + ly.map(function (x) {
+      return '<div class="ln-row' + (x.month === curM ? ' now' : '') + '">'
+        + '<span class="ln-y">' + (x.month === curM ? '▶ ' : '') + x.month + '.</span>'
+        + '<span class="ln-z">' + x.zh + ' ' + x.py + '</span>'
+        + '<span class="ln-g">' + x.god.zh + ' ' + x.god.py + ' · ' + x.god.hu + '</span>'
+        + '<span class="ln-r">' + x.startTerm.zh + ' ' + x.startTerm.py + ' · ' + shortDate(x.start) + '</span>'
+        + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="dm-note">a hónapok a jieqi-határoktól váltanak (立春-tól 寅 hónap, 惊蛰-től 卯 …); a mostani hónap kiemelve.</div>';
+    h += exNote('liuyue');
+    return h;
+  }
+
+  function lunarBirthHtml() {
+    var lb = D.birth && D.birth.lunar;
+    if (!lb || !D.birth.lunarMeta) { return ''; }
+    var m = D.birth.lunarMeta;
+    var h = '<div class="sep"></div><div class="eyebrow">' + m.zh + ' ' + m.py + ' · a holdnaptári születésnap</div><div class="dm">';
+    h += '<div class="dm-line"><b>' + lb.zh + ' ' + lb.py + '</b> · ' + lb.hu + ' · ' + lb.year + ' ('
+      + lb.ganzhi.zh + ' ' + lb.ganzhi.py + ') ' + lb.ganzhi.animal.zh + ' ' + lb.ganzhi.animal.py
+      + ' · ' + lb.ganzhi.animal.hu + '</div>';
+    h += exNote('lunarBirth');
+    h += '</div>';
     return h;
   }
 
@@ -299,26 +410,34 @@
       + pillarHtml('月柱 yuèzhù · hónap', bz.month, '', bz.stemGods.month)
       + pillarHtml('日柱 rìzhù · nap', bz.day, ' day') + '</div>';
     if (note) { h += '<div class="line hour-note">' + note + '</div>'; }
-    h += hiddenHtml(bz);
+    h += hiddenHtml(bz) + exNote('hidden');
     h += '<div class="sep"></div><div class="eyebrow">五行 wǔxíng · elemszám (látható + rejtett szárak)</div>';
-    h += elementsHtml(bz.elements);
+    h += elementsHtml(bz.elements) + exNote('wuxing');
     h += '<div class="dm">';
     h += '<div class="dm-line"><b>日主 rìzhǔ · nap mestere</b> <span class="big">' + dm.zh + ' ' + dm.py
-      + '</span> · ' + dmHu + '</div>';
+      + '</span> · ' + dmHu + '</div>' + exNote('dayMaster');
     h += '<div class="dm-line"><b>月令 yuèlìng · hónap ága</b> ' + bz.monthBranch.zh + ' ' + bz.monthBranch.py
       + ' · ' + bz.monthBranch.elem + ' → <b>fő qi</b> ' + bz.monthQi.zh + ' ' + bz.monthQi.py
-      + ' · ' + bz.monthQi.elem + '</div>';
+      + ' · ' + bz.monthQi.elem + '</div>' + exNote('monthQi');
     h += '<div class="dm-line"><b>十神 shíshén · tíz isten</b> <span class="big">' + bz.tenGod.zh + ' '
       + bz.tenGod.py + ' · ' + bz.tenGod.hu + '</span></div>';
+    h += exNote('tenGod');
     h += '<div class="dm-note">' + bz.tenGod.note + '</div>';
     h += '<div class="dm-line"><b>十二长生 ' + "shí'èr chángshēng" + '</b> a nap mestere (' + dm.zh + ' '
       + dm.py + ') a havi ágon (' + bz.monthBranch.zh + ' ' + bz.monthBranch.py + '): <span class="big">'
-      + bz.changSheng.zh + ' ' + bz.changSheng.py + '</span> · ' + bz.changSheng.hu + '</div>';
+      + bz.changSheng.zh + ' ' + bz.changSheng.py + '</span> · ' + bz.changSheng.hu + '</div>'
+      + exNote('changSheng');
     h += '</div>';
     h += '<div class="sep"></div><div class="eyebrow">纳音 nàyīn · a pillérek elem-képe</div>';
-    h += nayinHtml(bz);
+    h += nayinHtml(bz) + exNote('nayin');
     h += extraHtml(bz);
-    if (isBirth) { h += dayunHtml(); h += liunianHtml(bz); }
+    if (isBirth) {
+      h += classicalHtml(bz);
+      h += lunarBirthHtml();
+      h += liuyueHtml(bz);
+      h += dayunHtml();
+      h += liunianHtml(bz);
+    }
     h += chartFoot(bz);
     return h;
   }
@@ -354,6 +473,7 @@
 
   function luckBlock(bz, bc) {
     var h = '<div class="sep"></div><div class="eyebrow luck-title">Mai szerencse</div>';
+    h += exNote('xiyong');
     h += luckHtml(bz, 'a mai nap');
     if (bc) {
       var rel = L.dayRelation(bz.day.branch, bc.day.branch);

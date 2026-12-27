@@ -345,10 +345,129 @@
     // a régi lunar-data.js (a bővítés előtt generált) nem tartalmazza a táblákat:
     // ilyenkor a kiegészítő rétegek kimaradnak, de a widget ettől nem áll meg
     if (!D.shenshaMeta || !D.tiandeTable || !D.wangxiangStates || !D.xingTriples) { return null; }
-    var td = tianDeYueDe(bz);
+    var td = tianDeYueDe(bz), ls = lushenYangren(bz), hl = hongluanTianxi(bz);
     return { shensha: shensha(bz), kongwang: kongwang(bz), tiande: td.tiande, yuede: td.yuede,
              wangxiang: wangxiang(bz), relations: chartRelations(bz), taiyuan: taiYuan(bz),
-             jianchu: dayJianchu(bz) };
+             jianchu: dayJianchu(bz), lushen: ls.lushen, yangren: ls.yangren,
+             hongluan: hl.hongluan, tianxi: hl.tianxi,
+             specialDays: specialDays(bz), sanqi: sanqi(bz), combos: branchCombos(bz),
+             geju: geju(bz) };
+  }
+
+  function atPillars(bz, idx) {
+    return PILLARS3.filter(function (n) { return bz[n].branch === idx; });
+  }
+
+  function lushenYangren(bz) {
+    var ds = bz.day.stem, yang = D.yangrenYang[ds] >= 0;
+    var lu = D.lushen[ds], yr = yang ? D.yangrenYang[ds] : D.yangrenYin[ds];
+    return {
+      lushen: { zh: D.lushenMeta.zh, py: D.lushenMeta.py, hu: D.lushenMeta.hu,
+                branch: { zh: D.branches[lu].zh, py: D.branches[lu].py }, at: atPillars(bz, lu) },
+      yangren: { zh: D.yangrenMeta.zh, py: D.yangrenMeta.py, hu: D.yangrenMeta.hu,
+                 branch: { zh: D.branches[yr].zh, py: D.branches[yr].py }, at: atPillars(bz, yr),
+                 kind: yang ? 'yang' : 'yin', note: yang ? D.yangrenNote.yang : D.yangrenNote.yin }
+    };
+  }
+
+  function hongluanTianxi(bz) {
+    var yb = bz.year.branch, hl = D.hongluan[yb], tx = D.tianxi[yb];
+    return {
+      yearBranch: { zh: D.branches[yb].zh, py: D.branches[yb].py },
+      hongluan: { zh: D.hongluanMeta.zh, py: D.hongluanMeta.py, hu: D.hongluanMeta.hu,
+                  branch: { zh: D.branches[hl].zh, py: D.branches[hl].py }, at: atPillars(bz, hl) },
+      tianxi: { zh: D.tianxiMeta.zh, py: D.tianxiMeta.py, hu: D.tianxiMeta.hu,
+                branch: { zh: D.branches[tx].zh, py: D.branches[tx].py }, at: atPillars(bz, tx) }
+    };
+  }
+
+  function hasPill(list, s, b) {
+    return list.some(function (p) { return p[0] === s && p[1] === b; });
+  }
+
+  function specialDays(bz) {
+    var ds = bz.day.stem, db = bz.day.branch;
+    var season = D.seasonName[bz.month.branch], she = D.tianshe[season];
+    var tables = { kuigang: D.kuigang, yinchayangcuo: D.yinchayangcuo,
+                   tianshe: [she], shiedabai: D.shiedabai };
+    return {
+      days: D.specialDayMeta.map(function (m) {
+        return { key: m.key, zh: m.zh, py: m.py, hu: m.hu, hit: hasPill(tables[m.key], ds, db) };
+      }),
+      season: season,
+      tianshe: { zh: D.stems[she[0]].zh + D.branches[she[1]].zh,
+                 py: D.stems[she[0]].py + D.branches[she[1]].py }
+    };
+  }
+
+  function sanqi(bz) {
+    var st = [bz.year.stem, bz.month.stem, bz.day.stem], hit = null;
+    D.sanqi.forEach(function (g) {
+      if (st.join(',') === g.stems.join(',')) { hit = g.key; }
+    });
+    return {
+      hit: hit,
+      chartStems: { zh: st.map(function (s) { return D.stems[s].zh; }).join(''),
+                    py: st.map(function (s) { return D.stems[s].py; }).join(' ') },
+      groups: D.sanqi.map(function (g) {
+        return { key: g.key, zh: g.zh, py: g.py, hu: g.hu,
+                 stems: g.stems.map(function (s) { return D.stems[s].zh; }).join(''),
+                 ok: g.key === hit };
+      })
+    };
+  }
+
+  function branchCombos(bz) {
+    var br = { year: bz.year.branch, month: bz.month.branch, day: bz.day.branch };
+    var present = [br.year, br.month, br.day], out = [];
+    function have(g) { return g.branches.filter(function (x) { return present.indexOf(x) >= 0; }); }
+    function atOf(h) { return PILLARS3.filter(function (n) { return h.indexOf(br[n]) >= 0; }); }
+    D.sanhe.forEach(function (g) {
+      var h = have(g);
+      if (h.length === 3) {
+        out.push({ kind: 'sanhe', zh: '三合', py: 'sānhé', group: g.zh, groupPy: g.py, elem: g.elem,
+                   hu: '三合 ' + g.elem + ' 局 – a ' + g.zh + ' hármasa teljes', at: atOf(h) });
+      } else if (h.length === 2) {
+        var mid = g.branches[1];
+        out.push({ kind: 'banhe', zh: '半合', py: 'bànhé', group: g.zh, groupPy: g.py, elem: g.elem,
+                   hu: '半合 ' + g.elem + ' 局 – ' + (h.indexOf(mid) >= 0
+                     ? 'a középső (' + D.branches[mid].zh + ') ággal'
+                     : 'a két szélső ág (拱 gǒng, gyengébb)'), at: atOf(h) });
+      }
+    });
+    D.sanhui.forEach(function (g) {
+      var h = have(g);
+      if (h.length === 3) {
+        out.push({ kind: 'sanhui', zh: '三会', py: 'sānhuì', group: g.zh, groupPy: g.py, elem: g.elem,
+                   hu: '三会 ' + g.elem + ' – ' + g.dir + ' hármasa teljes', at: atOf(h) });
+      }
+    });
+    return out;
+  }
+
+  function geju(bz) {
+    var ds = bz.day.stem, mb = bz.month.branch, qi = D.branches[mb].hidden[0];
+    var key = tenGodKey(ds, qi), g = D.tenGods[key];
+    var name = mb === D.lushen[ds] ? D.jianluGeju : D.gejuByGod[key];
+    return { zh: name.zh, py: name.py, hu: name.hu,
+             god: { zh: g.zh, py: g.py, hu: g.hu },
+             monthBranch: { zh: D.branches[mb].zh, py: D.branches[mb].py },
+             qi: { zh: D.stems[qi].zh, py: D.stems[qi].py }, note: D.gejuNote };
+  }
+
+  function liuyue(dayStem, solarYear) {
+    var yIdx = ((solarYear - 4) % 60 + 60) % 60, yearStem = yIdx % 10, out = [];
+    for (var mIdx = 1; mIdx <= 12; mIdx++) {
+      var branch = (mIdx + 1) % 12;
+      var stem = (2 * (yearStem % 5) + 2 + mIdx - 1) % 10;
+      var p = pillar(stem, branch), g = D.tenGods[tenGodKey(dayStem, stem)];
+      var k = (2 * mIdx) % 24;
+      var i = (solarYear - FIRST_YEAR + (mIdx === 12 ? 1 : 0)) * 24 + k;
+      out.push({ month: mIdx, zh: p.zh, py: p.py, branch: branch,
+                 god: { zh: g.zh, py: g.py, hu: g.hu, note: g.note },
+                 startTerm: D.terms[k], start: new Date(D.termMoments[i] * 60000) });
+    }
+    return out;
   }
 
   function liunian(bz, solarYear, n) {
@@ -545,6 +664,7 @@
     luckyHours: luckyHours,
     dayRelation: dayRelation,
     extras: extras,
+    liuyue: liuyue,
     branchRelations: branchRelations,
     liunian: liunian,
     solarYearOf: solarYearOf,
