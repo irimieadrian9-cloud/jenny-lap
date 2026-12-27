@@ -1,7 +1,7 @@
 {
   "name": "Jenny-lap",
   "short_name": "Jenny-lap",
-  "description": "Kezdőképernyő-lap: óra, magyar dátum, kínai holdnaptár és BaZi, teendők, jegyzet",
+  "description": "Kezdőképernyő-widget: óra, magyar dátum, kínai holdnaptár és BaZi, mai teendők",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,7 @@
 /* jenny-lap holdnaptár- és BaZi-motor. A táblákat (lunarInfo, a 24 jieqi
-   pillanata, a nevek) a lunar-data.js hozza – a Python lib/lunar.py generálja
-   és teszteli. Minden számítás helyben történik, hálózat nélkül. */
+   pillanata, a nevek, a 十二长生 és 纳音 táblák, a születési chart) a
+   lunar-data.js hozza – a Python lib/lunar.py generálja és teszteli. Minden
+   számítás helyben történik, hálózat nélkül. */
 (function (global) {
   'use strict';
 
@@ -116,7 +117,7 @@
     return out;
   }
 
-  // ---- BaZi: a napi három pillér ---------------------------------------------
+  // ---- BaZi: a napi három pillér és a belőle számolt rétegek ------------------
   function tenGodKey(dm, other) {
     var a = Math.floor(dm / 2), b = Math.floor(other / 2);
     var same = (dm % 2) === (other % 2);
@@ -131,6 +132,43 @@
     var st = D.stems[s], br = D.branches[b];
     return { stem: s, branch: b, zh: st.zh + br.zh, py: st.py + br.py };
   }
+
+  // 藏干: az ág rejtett szárai a nap mesteréhez mért tíz istennel
+  function hiddenStems(branch, dayStem) {
+    return D.branches[branch].hidden.map(function (s) {
+      var g = D.tenGods[tenGodKey(dayStem, s)];
+      return { zh: D.stems[s].zh, py: D.stems[s].py, elem: D.stems[s].elem,
+               god: { zh: g.zh, py: g.py, hu: g.hu } };
+    });
+  }
+
+  // 五行: a látható szárak (3) és a rejtett szárak elemei
+  function elementCounts(pillars) {
+    var n = {};
+    D.elems.forEach(function (e) { n[e.key] = 0; });
+    pillars.forEach(function (p) {
+      n[D.stems[p.stem].elem] += 1;
+      D.branches[p.branch].hidden.forEach(function (s) { n[D.stems[s].elem] += 1; });
+    });
+    return D.elems.map(function (e) {
+      return { key: e.key, zh: e.zh, py: e.py, hu: e.hu, en: e.en, n: n[e.key] };
+    });
+  }
+
+  // 十二长生: a szár életerő-szakasza az ágon
+  function changSheng(stem, branch) {
+    var dir = (stem % 2 === 0) ? 1 : -1;
+    var j = (((branch - D.changSheng.start[stem]) * dir) % 12 + 12) % 12;
+    return D.changSheng.states[j];
+  }
+
+  function jiaziIndex(stem, branch) {
+    for (var i = 0; i < 60; i++) { if (i % 10 === stem && i % 12 === branch) { return i; } }
+    return 0;
+  }
+
+  // 纳音: a pillér 60-as sorszámának párosa a 30 elemű táblából
+  function nayinOf(p) { return D.nayin[Math.floor(jiaziIndex(p.stem, p.branch) / 2)]; }
 
   function bazi(now) {
     var ms = now.getTime();
@@ -153,15 +191,24 @@
     var dayIdx = ((jdn + 49) % 60 + 60) % 60;
     var dayStem = dayIdx % 10, dayBranch = dayIdx % 12;
     var qi = D.branches[monthBranch].hidden[0];
+    var pYear = pillar(yearStem, yearBranch), pMonth = pillar(monthStem, monthBranch),
+        pDay = pillar(dayStem, dayBranch);
     return {
       solarYear: solarYear,
-      year: pillar(yearStem, yearBranch),
-      month: pillar(monthStem, monthBranch),
-      day: pillar(dayStem, dayBranch),
+      year: pYear,
+      month: pMonth,
+      day: pDay,
       dayMaster: D.stems[dayStem],
       monthBranch: D.branches[monthBranch],
       monthQi: D.stems[qi],
       tenGod: D.tenGods[tenGodKey(dayStem, qi)],
+      hidden: { year: hiddenStems(yearBranch, dayStem), month: hiddenStems(monthBranch, dayStem),
+                day: hiddenStems(dayBranch, dayStem) },
+      elements: elementCounts([pYear, pMonth, pDay]),
+      changSheng: changSheng(dayStem, monthBranch),
+      nayin: { year: nayinOf(pYear), month: nayinOf(pMonth), day: nayinOf(pDay) },
+      stemGods: { year: D.tenGods[tenGodKey(dayStem, yearStem)],
+                  month: D.tenGods[tenGodKey(dayStem, monthStem)] },
       jie: jie,
       lichun: lichun
     };
@@ -195,6 +242,38 @@
     if (!bz || bz.year.zh !== '丙午' || bz.month.zh !== '庚子' || bz.day.zh !== '乙亥' || bz.tenGod.zh !== '偏印') {
       failed.push('bazi 2026-12-27');
     }
+    if (bz) {
+      var hd = bz.hidden.day.map(function (h) { return h.zh + h.god.zh; }).join(',');
+      if (bz.hidden.year.map(function (h) { return h.zh; }).join(',') !== '丁,己' || hd !== '壬正印,甲劫财') {
+        failed.push('藏干 2026-12-27');
+      }
+      var el = {};
+      bz.elements.forEach(function (e) { el[e.key] = e.n; });
+      if (el.fa !== 2 || el['tűz'] !== 2 || el['föld'] !== 1 || el['fém'] !== 1 || el['víz'] !== 2) {
+        failed.push('五行 2026-12-27');
+      }
+      if (bz.changSheng.zh !== '病') { failed.push('十二长生 2026-12-27'); }
+      if (bz.nayin.year.zh !== '天河水' || bz.nayin.month.zh !== '壁上土' || bz.nayin.day.zh !== '山头火') {
+        failed.push('纳音 2026-12-27');
+      }
+      if (bz.stemGods.year.zh !== '伤官' || bz.stemGods.month.zh !== '正官') {
+        failed.push('tíz isten a látható szárakon 2026-12-27');
+      }
+    }
+    if (changSheng(0, 11).zh !== '长生' || changSheng(4, 2).zh !== '长生' || changSheng(6, 2).zh !== '绝') {
+      failed.push('十二长生 tábla');
+    }
+    if (nayinOf({ stem: 0, branch: 0 }).zh !== '海中金' || nayinOf({ stem: 9, branch: 11 }).zh !== '大海水') {
+      failed.push('纳音 tábla');
+    }
+    var bc = D.birth && D.birth.chart;
+    if (!bc || bc.year.zh !== '辛未' || bc.month.zh !== '庚寅' || bc.day.zh !== '丁巳'
+        || bc.changSheng.zh !== '死' || bc.nayin.year.zh !== '路旁土' || bc.nayin.day.zh !== '沙中土') {
+      failed.push('születési chart 1991-02-16');
+    }
+    if (!bc || bc.elements.map(function (e) { return e.n; }).join(',') !== '2,4,3,3,0') {
+      failed.push('születési chart 五行');
+    }
     var t = currentTerm(new Date(2026, 11, 27, 12, 0));
     if (!t || t.meta.zh !== '冬至') { failed.push('jieqi 2026-12-27'); }
     return { ok: failed.length === 0, failed: failed };
@@ -208,6 +287,9 @@
     nextTerm: nextTerm,
     festivals: festivals,
     bazi: bazi,
+    changSheng: changSheng,
+    nayinOf: nayinOf,
+    elementCounts: elementCounts,
     selfTest: selfTest
   };
 })(window);
